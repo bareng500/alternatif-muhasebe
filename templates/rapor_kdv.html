@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex gap-2 mb-2 align-items-center">
+  <h4 class="me-auto">KDV Raporu</h4>
+  <form class="d-flex gap-1 no-print">
+    <input type="date" name="bas" value="{{ bas }}" class="form-control form-control-sm">
+    <input type="date" name="bit" value="{{ bit }}" class="form-control form-control-sm">
+    <button class="btn btn-sm btn-outline-secondary">Getir</button>
+  </form>
+</div>
+<div class="card kart">
+<table class="table table-sm mb-0">
+  <thead><tr><th>KDV %</th><th class="num">Satış Matrahı</th><th class="num">Hesaplanan KDV</th><th class="num">Alış Matrahı</th><th class="num">İndirilecek KDV</th></tr></thead>
+  <tbody>
+  {% for s in satirlar %}
+    <tr><td>%{{ s.kdv_orani|int }}</td><td class="num">{{ s.satis_matrah|para }}</td><td class="num">{{ s.hesaplanan|para }}</td>
+        <td class="num">{{ s.alis_matrah|para }}</td><td class="num">{{ s.indirilecek|para }}</td></tr>
+  {% else %}<tr><td colspan="5" class="text-muted">Bu dönemde fatura yok.</td></tr>{% endfor %}
+  </tbody>
+  <tfoot class="fw-semibold">
+    <tr><td colspan="2">Toplam</td><td class="num">{{ hesaplanan|para }}</td><td></td><td class="num">{{ indirilecek|para }}</td></tr>
+    <tr><td colspan="4">{{ 'Ödenecek KDV' if hesaplanan >= indirilecek else 'Devreden KDV' }}</td>
+        <td class="num">{{ (hesaplanan - indirilecek)|abs|para }}</td></tr>
+  </tfoot>
+</table>
+</div>
+{% endblock %}

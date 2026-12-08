@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Cari Bakiye Listesi</h4>
+<div class="card kart">
+<table class="table table-sm mb-0">
+  <thead><tr><th>Kod</th><th>Ünvan</th><th>Tip</th><th class="num">Borç</th><th class="num">Alacak</th><th class="num">Bakiye</th><th>Durum</th></tr></thead>
+  <tbody>
+  {% for s in satirlar %}
+    <tr><td>{{ s.kod }}</td><td><a href="{{ url_for('cari_detay', cari_id=s.id) }}">{{ s.unvan }}</a></td><td>{{ s.tip }}</td>
+        <td class="num">{{ s.borc|para }}</td><td class="num">{{ s.alacak|para }}</td><td class="num fw-semibold">{{ s.bakiye|abs|para }}</td>
+        <td>{% if s.bakiye > 0 %}<span class="text-success">Borçlu (alacağımız)</span>{% else %}<span class="text-danger">Alacaklı (borcumuz)</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="text-muted">Açık bakiyeli cari yok.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

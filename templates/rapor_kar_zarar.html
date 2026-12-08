@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex gap-2 mb-2 align-items-center">
+  <h4 class="me-auto">Kâr / Zarar</h4>
+  <form class="d-flex gap-1 no-print">
+    <input type="date" name="bas" value="{{ bas }}" class="form-control form-control-sm">
+    <input type="date" name="bit" value="{{ bit }}" class="form-control form-control-sm">
+    <button class="btn btn-sm btn-outline-secondary">Getir</button>
+  </form>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card kart">
+      <div class="card-header">Ürün Bazında Brüt Kâr (ortalama alış maliyetiyle)</div>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Kod</th><th>Ürün</th><th class="num">Satılan</th><th class="num">Ciro</th><th class="num">Maliyet</th><th class="num">Brüt Kâr</th></tr></thead>
+        <tbody>
+        {% for s in satirlar %}
+          <tr><td>{{ s.kod }}</td><td>{{ s.ad }}</td><td class="num">{{ s.miktar|miktar }}</td><td class="num">{{ s.ciro|para }}</td>
+              <td class="num">{{ s.maliyet|para }}</td><td class="num {{ 'text-danger' if (s.kar or 0) < 0 else '' }}">{{ s.kar|para }}</td></tr>
+        {% else %}<tr><td colspan="6" class="text-muted">Bu dönemde satış yok.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card kart">
+      <div class="card-header">Özet</div>
+      <table class="table table-sm mb-0">
+        <tr><th>Brüt Satış Kârı</th><td class="num">{{ brut|para }}</td></tr>
+        <tr><th>Diğer Gelirler</th><td class="num">{{ gelir|para }}</td></tr>
+        <tr><th>Masraflar</th><td class="num">-{{ masraf|para }}</td></tr>
+        <tr class="fs-5"><th>Net</th><td class="num fw-bold {{ 'text-danger' if net < 0 else 'text-success' }}">{{ net|para }} ₺</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

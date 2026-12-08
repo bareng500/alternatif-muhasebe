@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+{% set alis_tipi = tip in ('ALIS', 'SATIS_IADE') %}
+<form method="post" id="faturaForm">
+<input type="hidden" name="tip" value="{{ tip }}">
+<div class="card kart mb-3">
+  <div class="card-header"><strong>Yeni {{ ayar.ad }}</strong></div>
+  <div class="card-body row g-2">
+    <div class="col-md-2"><label class="form-label">Fatura No</label><input name="no" value="{{ no }}" class="form-control"></div>
+    <div class="col-md-4"><label class="form-label">Cari *</label>
+      <select name="cari_id" class="form-select" required>
+        <option value="">Seçiniz</option>
+        {% for c in cariler %}<option value="{{ c.id }}" {{ 'selected' if c.id == request.values.get('cari_id', type=int) else '' }}>{{ c.kod }} – {{ c.unvan }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-2"><label class="form-label">Tarih</label><input type="date" name="tarih" value="{{ bugun }}" class="form-control"></div>
+    <div class="col-md-2"><label class="form-label">Vade</label><input type="date" name="vade" class="form-control"></div>
+    <div class="col-md-2"><label class="form-label">Açıklama</label><input name="aciklama" class="form-control"></div>
+  </div>
+</div>
+
+<div class="card kart mb-3">
+  <table class="table table-sm mb-0" id="kalemler">
+    <thead><tr><th style="width:35%">Stok</th><th>Miktar</th><th>Birim Fiyat</th><th>İsk. %</th><th>KDV %</th><th class="num">Tutar</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="card-body py-2"><button type="button" class="btn btn-sm btn-outline-primary" onclick="satirEkle()">+ Kalem Ekle</button></div>
+</div>
+
+<div class="d-flex justify-content-end">
+  <table class="table table-sm w-auto">
+    <tr><th>Ara Toplam</th><td class="num" id="tAra">0,00</td></tr>
+    <tr><th>İskonto</th><td class="num" id="tIsk">0,00</td></tr>
+    <tr><th>KDV</th><td class="num" id="tKdv">0,00</td></tr>
+    <tr class="fs-5"><th>Genel Toplam</th><td class="num fw-bold" id="tGenel">0,00</td></tr>
+  </table>
+</div>
+<button class="btn btn-primary">Faturayı Kaydet</button>
+<a href="{{ url_for('faturalar') }}" class="btn btn-secondary">Vazgeç</a>
+</form>
+
+<template id="satirSablon">
+  <tr>
+    <td><select name="stok_id" class="form-select form-select-sm stok" onchange="stokSecildi(this)">
+      <option value="">Seçiniz</option>
+      {% for s in stoklar %}
+      <option value="{{ s.id }}" data-fiyat="{{ s.alis_fiyati if alis_tipi else s.satis_fiyati }}" data-kdv="{{ s.kdv_orani }}">{{ s.kod }} – {{ s.ad }} ({{ s.birim }})</option>
+      {% endfor %}
+    </select></td>
+    <td><input name="miktar" type="number" step="any" value="1" class="form-control form-control-sm" oninput="hesapla()"></td>
+    <td><input name="birim_fiyat" type="number" step="any" value="0" class="form-control form-control-sm" oninput="hesapla()"></td>
+    <td><input name="iskonto" type="number" step="any" value="0" class="form-control form-control-sm" oninput="hesapla()"></td>
+    <td><select name="kdv" class="form-select form-select-sm" onchange="hesapla()">
+      <option>20</option><option>10</option><option>1</option><option>0</option></select></td>
+    <td class="num tutar">0,00</td>
+    <td><button type="button" class="btn btn-sm btn-link text-danger" onclick="this.closest('tr').remove(); hesapla()">×</button></td>
+  </tr>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const fmt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function satirEkle() {
+  const t = document.getElementById('satirSablon').content.cloneNode(true);
+  document.querySelector('#kalemler tbody').appendChild(t);
+}
+function stokSecildi(sel) {
+  const o = sel.selectedOptions[0], tr = sel.closest('tr');
+  if (!o || !o.value) return;
+  tr.querySelector('[name=birim_fiyat]').value = o.dataset.fiyat;
+  tr.querySelector('[name=kdv]').value = String(parseFloat(o.dataset.kdv));
+  hesapla();
+}
+function hesapla() {
+  let ara = 0, net = 0, kdv = 0;
+  document.querySelectorAll('#kalemler tbody tr').forEach(tr => {
+    const v = n => parseFloat(tr.querySelector(`[name=${n}]`).value) || 0;
+    const brut = v('miktar') * v('birim_fiyat');
+    const tutar = brut * (1 - v('iskonto') / 100);
+    ara += brut; net += tutar; kdv += tutar * v('kdv') / 100;
+    tr.querySelector('.tutar').textContent = fmt(tutar);
+  });
+  document.getElementById('tAra').textContent = fmt(ara);
+  document.getElementById('tIsk').textContent = fmt(ara - net);
+  document.getElementById('tKdv').textContent = fmt(kdv);
+  document.getElementById('tGenel').textContent = fmt(net + kdv);
+}
+satirEkle();
+</script>
+{% endblock %}

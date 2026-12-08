@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex gap-2 mb-2">
+  <h4 class="me-auto">Kasa / Banka Hesapları</h4>
+  <a href="{{ url_for('kasa_hareket_yeni') }}" class="btn btn-sm btn-outline-primary">Yeni Hareket</a>
+  <a href="{{ url_for('kasa_form') }}" class="btn btn-sm btn-primary">Yeni Hesap</a>
+</div>
+<div class="card kart">
+<table class="table table-sm table-hover mb-0">
+  <thead><tr><th>Hesap</th><th>Tip</th><th>IBAN</th><th class="num">Giriş</th><th class="num">Çıkış</th><th class="num">Bakiye</th></tr></thead>
+  <tbody>
+  {% for k in kasalar %}
+    <tr><td><a href="{{ url_for('kasa_detay', kasa_id=k.id) }}">{{ k.ad }}</a></td><td>{{ k.tip }}</td><td>{{ k.iban or '' }}</td>
+        <td class="num">{{ k.giris|para }}</td><td class="num">{{ k.cikis|para }}</td><td class="num fw-semibold">{{ k.bakiye|para }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

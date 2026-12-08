@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card kart" style="max-width:600px">
+  <div class="card-header"><strong>Stok Fişi</strong></div>
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-2"><label class="form-label">Stok</label>
+        <select name="stok_id" class="form-select" required>
+          {% for s in stoklar %}<option value="{{ s.id }}" {{ 'selected' if s.id == secili else '' }}>{{ s.kod }} – {{ s.ad }}</option>{% endfor %}
+        </select></div>
+      <div class="mb-2"><label class="form-label">Fiş Türü</label>
+        <select name="tur" class="form-select">
+          <option value="GIRIS">Giriş (manuel)</option>
+          <option value="CIKIS">Çıkış (manuel)</option>
+          <option value="FIRE">Fire / Zayi</option>
+          <option value="SAYIM">Sayım (girilen miktar = sayılan miktar)</option>
+        </select></div>
+      <div class="row">
+        <div class="col mb-2"><label class="form-label">Miktar</label><input type="number" step="any" name="miktar" class="form-control" required></div>
+        <div class="col mb-2"><label class="form-label">Tarih</label><input type="date" name="tarih" value="{{ bugun }}" class="form-control"></div>
+      </div>
+      <div class="mb-2"><label class="form-label">Açıklama</label><input name="aciklama" class="form-control"></div>
+      <button class="btn btn-primary">İşle</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

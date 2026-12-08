@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
+  <h4 class="me-auto">Faturalar</h4>
+  <form class="d-flex gap-1">
+    <select name="tip" class="form-select form-select-sm">
+      <option value="">Tümü</option>
+      {% for k, v in FATURA_TIPLERI.items() %}<option value="{{ k }}" {{ 'selected' if k == tip else '' }}>{{ v.ad }}</option>{% endfor %}
+    </select>
+    <input type="date" name="bas" value="{{ bas }}" class="form-control form-control-sm">
+    <input type="date" name="bit" value="{{ bit }}" class="form-control form-control-sm">
+    <button class="btn btn-sm btn-outline-secondary">Filtrele</button>
+  </form>
+  <a href="{{ url_for('faturalar', tip=tip, bas=bas, bit=bit, csv=1) }}" class="btn btn-sm btn-outline-success">CSV</a>
+</div>
+<div class="card kart">
+<table class="table table-sm table-hover mb-0">
+  <thead><tr><th>No</th><th>Tip</th><th>Tarih</th><th>Vade</th><th>Cari</th><th class="num">Ara Toplam</th><th class="num">KDV</th><th class="num">Genel Toplam</th></tr></thead>
+  <tbody>
+  {% for f in faturalar %}
+    <tr><td><a href="{{ url_for('fatura_detay', fatura_id=f.id) }}">{{ f.no }}</a></td><td>{{ FATURA_TIPLERI[f.tip].ad }}</td>
+        <td>{{ f.tarih }}</td><td>{{ f.vade or '' }}</td><td>{{ f.unvan }}</td>
+        <td class="num">{{ f.ara_toplam|para }}</td><td class="num">{{ f.kdv_toplam|para }}</td><td class="num fw-semibold">{{ f.genel_toplam|para }}</td></tr>
+  {% else %}<tr><td colspan="8" class="text-muted">Fatura yok.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

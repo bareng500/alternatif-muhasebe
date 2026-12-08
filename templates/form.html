@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card kart" style="max-width:720px">
+  <div class="card-header"><strong>{{ baslik }}</strong></div>
+  <div class="card-body">
+    <form method="post">
+      {% for ad, etiket, tip, secenekler, zorunlu in alanlar %}
+        {% set v = kayit[ad] if ad in kayit.keys() and kayit[ad] is not none else '' %}
+        <div class="mb-2">
+          <label class="form-label">{{ etiket }}{% if zorunlu %} *{% endif %}</label>
+          {% if tip == 'select' %}
+            <select name="{{ ad }}" class="form-select">
+              {% for val, lbl in secenekler %}
+                <option value="{{ val }}" {% if v|string == val or (v is number and v|int|string == val) %}selected{% endif %}>{{ lbl }}</option>
+              {% endfor %}
+            </select>
+          {% elif tip == 'textarea' %}
+            <textarea name="{{ ad }}" class="form-control" rows="2">{{ v }}</textarea>
+          {% else %}
+            <input type="{{ tip }}" name="{{ ad }}" value="{{ v }}" class="form-control"
+                   {% if tip == 'number' %}step="any"{% endif %} {% if zorunlu %}required{% endif %}>
+          {% endif %}
+        </div>
+      {% endfor %}
+      {% if acilis %}
+        <div class="mb-2">
+          <label class="form-label">Açılış Bakiyesi (+ cari borçlu, − cari alacaklı)</label>
+          <input type="number" step="any" name="acilis_bakiye" class="form-control" value="0">
+        </div>
+      {% endif %}
+      <button class="btn btn-primary">Kaydet</button>
+      <a href="{{ geri_url }}" class="btn btn-secondary">Vazgeç</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
+  <h4 class="me-auto">{{ cari.kod }} – {{ cari.unvan }}</h4>
+  <a href="{{ url_for('fatura_yeni', tip='SATIS', cari_id=cari.id) }}" class="btn btn-sm btn-outline-primary no-print">Satış Faturası</a>
+  <a href="{{ url_for('fatura_yeni', tip='ALIS', cari_id=cari.id) }}" class="btn btn-sm btn-outline-primary no-print">Alış Faturası</a>
+  <a href="{{ url_for('kasa_hareket_yeni', tip='TAHSILAT', cari_id=cari.id) }}" class="btn btn-sm btn-outline-success no-print">Tahsilat</a>
+  <a href="{{ url_for('kasa_hareket_yeni', tip='TEDIYE', cari_id=cari.id) }}" class="btn btn-sm btn-outline-danger no-print">Tediye</a>
+  <a href="{{ url_for('cari_form', cari_id=cari.id) }}" class="btn btn-sm btn-secondary no-print">Düzenle</a>
+  <form method="post" action="{{ url_for('cari_sil', cari_id=cari.id) }}" onsubmit="return confirm('Cari silinsin mi?')" class="no-print"><button class="btn btn-sm btn-outline-danger">Sil</button></form>
+  <button onclick="window.print()" class="btn btn-sm btn-outline-dark no-print">Yazdır</button>
+</div>
+<p class="text-muted small mb-2">{{ cari.vergi_dairesi or '' }} {{ cari.vergi_no or '' }} · {{ cari.telefon or '' }} · {{ cari.eposta or '' }}<br>{{ cari.adres or '' }}</p>
+<div class="card kart">
+<div class="card-header">Cari Hesap Ekstresi — Bakiye:
+  <strong class="{{ 'text-success' if bakiye > 0 else ('text-danger' if bakiye < 0 else '') }}">{{ bakiye|para }} ₺ {{ '(Borçlu)' if bakiye > 0 else ('(Alacaklı)' if bakiye < 0 else '') }}</strong></div>
+<table class="table table-sm mb-0">
+  <thead><tr><th>Tarih</th><th>Evrak</th><th>Açıklama</th><th class="num">Borç</th><th class="num">Alacak</th><th class="num">Bakiye</th></tr></thead>
+  <tbody>
+  {% for h in ekstre %}
+    <tr><td>{{ h.tarih }}</td>
+        <td>{% if h.fatura_id %}<a href="{{ url_for('fatura_detay', fatura_id=h.fatura_id) }}">{{ h.fatura_no }}</a>{% else %}{{ h.evrak_tip }}{% endif %}</td>
+        <td>{{ h.aciklama or '' }}</td>
+        <td class="num">{{ h.borc|para if h.borc else '' }}</td><td class="num">{{ h.alacak|para if h.alacak else '' }}</td>
+        <td class="num">{{ h.bakiye|para }}</td></tr>
+  {% else %}<tr><td colspan="6" class="text-muted">Hareket yok.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

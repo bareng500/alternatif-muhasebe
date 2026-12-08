@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex gap-2 mb-2">
+  <h4 class="me-auto">Stok Kartları</h4>
+  <form class="d-flex gap-1"><input name="ara" value="{{ ara }}" class="form-control form-control-sm" placeholder="Kod, ad, barkod, grup"><button class="btn btn-sm btn-outline-secondary">Ara</button></form>
+  <a href="{{ url_for('stoklar', ara=ara, csv=1) }}" class="btn btn-sm btn-outline-success">CSV</a>
+  <a href="{{ url_for('stok_fis') }}" class="btn btn-sm btn-outline-primary">Stok Fişi</a>
+  <a href="{{ url_for('stok_form') }}" class="btn btn-sm btn-primary">Yeni Stok</a>
+</div>
+<div class="card kart">
+<table class="table table-sm table-hover mb-0">
+  <thead><tr><th>Kod</th><th>Ad</th><th>Grup</th><th class="num">Giriş</th><th class="num">Çıkış</th><th class="num">Miktar</th><th class="num">Alış</th><th class="num">Satış</th><th class="num">KDV</th></tr></thead>
+  <tbody>
+  {% for s in stoklar %}
+    <tr class="{{ 'table-warning' if s.kritik_seviye > 0 and s.miktar <= s.kritik_seviye else '' }}">
+        <td>{{ s.kod }}</td><td><a href="{{ url_for('stok_detay', stok_id=s.id) }}">{{ s.ad }}</a></td><td>{{ s.grup or '' }}</td>
+        <td class="num">{{ s.giris|miktar }}</td><td class="num">{{ s.cikis|miktar }}</td>
+        <td class="num fw-semibold">{{ s.miktar|miktar }} {{ s.birim }}</td>
+        <td class="num">{{ s.alis_fiyati|para }}</td><td class="num">{{ s.satis_fiyati|para }}</td><td class="num">%{{ s.kdv_orani|int }}</td></tr>
+  {% else %}<tr><td colspan="9" class="text-muted">Kayıt yok.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

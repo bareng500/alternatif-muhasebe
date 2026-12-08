@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
+  <h4 class="me-auto">{{ stok.kod }} – {{ stok.ad }} <span class="badge bg-secondary">{{ miktar|miktar }} {{ stok.birim }}</span></h4>
+  <a href="{{ url_for('stok_fis', stok_id=stok.id) }}" class="btn btn-sm btn-outline-primary">Stok Fişi</a>
+  <a href="{{ url_for('stok_form', stok_id=stok.id) }}" class="btn btn-sm btn-secondary">Düzenle</a>
+  <form method="post" action="{{ url_for('stok_sil', stok_id=stok.id) }}" onsubmit="return confirm('Stok kartı silinsin mi?')"><button class="btn btn-sm btn-outline-danger">Sil</button></form>
+</div>
+<p class="text-muted small">Alış: {{ stok.alis_fiyati|para }} · Satış: {{ stok.satis_fiyati|para }} · KDV %{{ stok.kdv_orani|int }} · Kritik: {{ stok.kritik_seviye|miktar }} · Barkod: {{ stok.barkod or '-' }}</p>
+<div class="card kart">
+<div class="card-header">Stok Hareketleri</div>
+<table class="table table-sm mb-0">
+  <thead><tr><th>Tarih</th><th>Kaynak</th><th>Evrak / Açıklama</th><th class="num">Giriş</th><th class="num">Çıkış</th><th class="num">Fiyat</th><th class="num">Kalan</th><th></th></tr></thead>
+  <tbody>
+  {% for h in hareketler %}
+    <tr><td>{{ h.tarih }}</td><td>{{ h.kaynak }}</td>
+        <td>{% if h.fatura_id %}<a href="{{ url_for('fatura_detay', fatura_id=h.fatura_id) }}">{{ h.fatura_no }}</a> {{ h.unvan }}{% else %}{{ h.aciklama or '' }}{% endif %}</td>
+        <td class="num">{{ h.giris|miktar if h.giris else '' }}</td><td class="num">{{ h.cikis|miktar if h.cikis else '' }}</td>
+        <td class="num">{{ h.birim_fiyat|para if h.birim_fiyat else '' }}</td><td class="num">{{ h.kalan|miktar }}</td>
+        <td>{% if not h.fatura_id %}<form method="post" action="{{ url_for('stok_hareket_sil', hareket_id=h.id) }}" onsubmit="return confirm('Silinsin mi?')"><button class="btn btn-link btn-sm p-0 text-danger">sil</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="8" class="text-muted">Hareket yok.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

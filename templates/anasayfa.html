@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-3">
+  {% for etiket, deger, renk in [
+      ('Kasa / Banka Toplamı', ozet.kasa, 'primary'),
+      ('Toplam Alacak', ozet.alacak, 'success'),
+      ('Toplam Borç', ozet.borc, 'danger'),
+      ('Stok Değeri (alış)', ozet.stok_degeri, 'secondary'),
+      ('Bu Ay Satış', ozet.ay_satis, 'info'),
+      ('Bu Ay Alış', ozet.ay_alis, 'warning')] %}
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card kart border-start border-4 border-{{ renk }}">
+      <div class="card-body py-2">
+        <div class="text-muted small">{{ etiket }}</div>
+        <div class="fs-5 fw-semibold">{{ deger|para }} ₺</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card kart">
+      <div class="card-header">Son Faturalar</div>
+      <table class="table table-sm table-hover mb-0">
+        <thead><tr><th>No</th><th>Tip</th><th>Tarih</th><th>Cari</th><th class="num">Tutar</th></tr></thead>
+        <tbody>
+        {% for f in son_faturalar %}
+          <tr><td><a href="{{ url_for('fatura_detay', fatura_id=f.id) }}">{{ f.no }}</a></td>
+              <td>{{ FATURA_TIPLERI[f.tip].ad }}</td><td>{{ f.tarih }}</td><td>{{ f.unvan }}</td>
+              <td class="num">{{ f.genel_toplam|para }}</td></tr>
+        {% else %}<tr><td colspan="5" class="text-muted">Henüz fatura yok.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card kart">
+      <div class="card-header">Kritik Stoklar</div>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Stok</th><th class="num">Miktar</th><th class="num">Kritik</th></tr></thead>
+        <tbody>
+        {% for s in kritik %}
+          <tr class="table-warning"><td><a href="{{ url_for('stok_detay', stok_id=s.id) }}">{{ s.ad }}</a></td>
+              <td class="num">{{ s.miktar|miktar }} {{ s.birim }}</td><td class="num">{{ s.kritik_seviye|miktar }}</td></tr>
+        {% else %}<tr><td colspan="3" class="text-muted">Kritik seviyede stok yok.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

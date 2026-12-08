@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex gap-2 mb-2">
+  <h4 class="me-auto">Cari Hesaplar</h4>
+  <form class="d-flex gap-1"><input name="ara" value="{{ ara }}" class="form-control form-control-sm" placeholder="Kod, ünvan, vergi no"><button class="btn btn-sm btn-outline-secondary">Ara</button></form>
+  <a href="{{ url_for('cariler', ara=ara, csv=1) }}" class="btn btn-sm btn-outline-success">CSV</a>
+  <a href="{{ url_for('cari_form') }}" class="btn btn-sm btn-primary">Yeni Cari</a>
+</div>
+<div class="card kart">
+<table class="table table-sm table-hover mb-0">
+  <thead><tr><th>Kod</th><th>Ünvan</th><th>Tip</th><th>Telefon</th><th class="num">Borç</th><th class="num">Alacak</th><th class="num">Bakiye</th></tr></thead>
+  <tbody>
+  {% for c in cariler %}
+    <tr><td>{{ c.kod }}</td><td><a href="{{ url_for('cari_detay', cari_id=c.id) }}">{{ c.unvan }}</a></td>
+        <td>{{ c.tip }}</td><td>{{ c.telefon or '' }}</td>
+        <td class="num">{{ c.borc|para }}</td><td class="num">{{ c.alacak|para }}</td>
+        <td class="num {{ 'text-success' if c.bakiye > 0 else ('text-danger' if c.bakiye < 0 else '') }}">{{ c.bakiye|para }} {{ '(B)' if c.bakiye > 0 else ('(A)' if c.bakiye < 0 else '') }}</td></tr>
+  {% else %}<tr><td colspan="7" class="text-muted">Kayıt yok.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

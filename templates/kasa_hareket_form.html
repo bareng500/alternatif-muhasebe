@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card kart" style="max-width:640px">
+  <div class="card-header"><strong>Kasa / Banka Hareketi</strong></div>
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-2"><label class="form-label">İşlem Tipi</label>
+        <select name="tip" id="tip" class="form-select" onchange="cariGoster()">
+          {% for k, v in KASA_TIPLERI.items() %}<option value="{{ k }}" data-cari="{{ 1 if v.cari else 0 }}" {{ 'selected' if k == secili_tip else '' }}>{{ v.ad }}</option>{% endfor %}
+        </select></div>
+      <div class="mb-2"><label class="form-label">Kasa / Banka</label>
+        <select name="kasa_id" class="form-select" required>
+          {% for k in kasalar %}<option value="{{ k.id }}" {{ 'selected' if k.id == secili_kasa else '' }}>{{ k.ad }} ({{ k.tip }})</option>{% endfor %}
+        </select></div>
+      <div class="mb-2" id="cariAlan"><label class="form-label">Cari</label>
+        <select name="cari_id" class="form-select">
+          <option value="">Seçiniz</option>
+          {% for c in cariler %}<option value="{{ c.id }}" {{ 'selected' if c.id == secili_cari else '' }}>{{ c.kod }} – {{ c.unvan }}</option>{% endfor %}
+        </select></div>
+      <div class="row">
+        <div class="col mb-2"><label class="form-label">Tutar</label><input type="number" step="any" name="tutar" class="form-control" required></div>
+        <div class="col mb-2"><label class="form-label">Tarih</label><input type="date" name="tarih" value="{{ bugun }}" class="form-control"></div>
+      </div>
+      <div class="mb-2"><label class="form-label">Açıklama</label><input name="aciklama" class="form-control"></div>
+      <button class="btn btn-primary">Kaydet</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function cariGoster() {
+  const o = document.getElementById('tip').selectedOptions[0];
+  document.getElementById('cariAlan').style.display = o.dataset.cari === '1' ? '' : 'none';
+}
+cariGoster();
+</script>
+{% endblock %}

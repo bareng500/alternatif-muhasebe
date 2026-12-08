@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex gap-2 mb-3 no-print">
+  <a href="{{ url_for('faturalar') }}" class="btn btn-sm btn-secondary me-auto">← Faturalar</a>
+  <button onclick="window.print()" class="btn btn-sm btn-outline-dark">Yazdır</button>
+  <form method="post" action="{{ url_for('fatura_sil', fatura_id=f.id) }}" onsubmit="return confirm('Fatura ve bağlı stok/cari hareketleri silinsin mi?')">
+    <button class="btn btn-sm btn-outline-danger">Sil</button></form>
+</div>
+<div class="card kart" style="max-width:960px">
+  <div class="card-body">
+    <div class="d-flex justify-content-between mb-3">
+      <div>
+        <div class="fw-bold">{{ f.unvan }}</div>
+        <div class="small">{{ f.adres or '' }}</div>
+        <div class="small">{{ f.vergi_dairesi or '' }} {{ f.vergi_no or '' }}</div>
+      </div>
+      <div class="text-end">
+        <h5 class="mb-1">{{ FATURA_TIPLERI[f.tip].ad }}</h5>
+        <div>No: <strong>{{ f.no }}</strong></div>
+        <div>Tarih: {{ f.tarih }}</div>
+        {% if f.vade %}<div>Vade: {{ f.vade }}</div>{% endif %}
+      </div>
+    </div>
+    <table class="table table-sm table-bordered">
+      <thead class="table-light"><tr><th>Kod</th><th>Ürün / Hizmet</th><th class="num">Miktar</th><th class="num">Birim Fiyat</th><th class="num">İsk. %</th><th class="num">KDV %</th><th class="num">KDV</th><th class="num">Tutar</th></tr></thead>
+      <tbody>
+      {% for k in kalemler %}
+        <tr><td>{{ k.kod }}</td><td>{{ k.ad }}</td><td class="num">{{ k.miktar|miktar }} {{ k.birim }}</td>
+            <td class="num">{{ k.birim_fiyat|para }}</td><td class="num">{{ k.iskonto_orani|miktar }}</td>
+            <td class="num">{{ k.kdv_orani|int }}</td><td class="num">{{ k.kdv_tutari|para }}</td><td class="num">{{ k.tutar|para }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="d-flex justify-content-between">
+      <div class="small text-muted">{{ f.aciklama or '' }}</div>
+      <table class="table table-sm w-auto">
+        <tr><th>Ara Toplam</th><td class="num">{{ f.ara_toplam|para }}</td></tr>
+        <tr><th>İskonto</th><td class="num">{{ f.iskonto|para }}</td></tr>
+        <tr><th>KDV</th><td class="num">{{ f.kdv_toplam|para }}</td></tr>
+        <tr class="fs-5"><th>Genel Toplam</th><td class="num fw-bold">{{ f.genel_toplam|para }} ₺</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

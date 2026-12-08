@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex gap-2 mb-2 align-items-center">
+  <h4 class="me-auto">{{ kasa.ad }} <span class="badge bg-secondary">{{ bakiye|para }} ₺</span></h4>
+  <a href="{{ url_for('kasa_hareket_yeni', kasa_id=kasa.id) }}" class="btn btn-sm btn-outline-primary">Yeni Hareket</a>
+  <a href="{{ url_for('kasa_form', kasa_id=kasa.id) }}" class="btn btn-sm btn-secondary">Düzenle</a>
+</div>
+<div class="card kart">
+<table class="table table-sm mb-0">
+  <thead><tr><th>Tarih</th><th>Tip</th><th>Cari</th><th>Açıklama</th><th class="num">Giriş</th><th class="num">Çıkış</th><th class="num">Bakiye</th><th></th></tr></thead>
+  <tbody>
+  {% for h in hareketler %}
+    <tr><td>{{ h.tarih }}</td><td>{{ KASA_TIPLERI[h.tip].ad if h.tip in KASA_TIPLERI else h.tip }}</td>
+        <td>{% if h.cari_id %}<a href="{{ url_for('cari_detay', cari_id=h.cari_id) }}">{{ h.unvan }}</a>{% endif %}</td>
+        <td>{{ h.aciklama or '' }}</td>
+        <td class="num">{{ h.giris|para if h.giris else '' }}</td><td class="num">{{ h.cikis|para if h.cikis else '' }}</td>
+        <td class="num">{{ h.bakiye|para }}</td>
+        <td><form method="post" action="{{ url_for('kasa_hareket_sil', hareket_id=h.id) }}" onsubmit="return confirm('Hareket (ve bağlı cari kaydı) silinsin mi?')"><button class="btn btn-link btn-sm p-0 text-danger">sil</button></form></td></tr>
+  {% else %}<tr><td colspan="8" class="text-muted">Hareket yok.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
