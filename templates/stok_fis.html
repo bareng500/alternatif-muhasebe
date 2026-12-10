@@ -16,7 +16,7 @@
           <option value="SAYIM">Sayım (girilen miktar = sayılan miktar)</option>
         </select></div>
       <div class="row">
-        <div class="col mb-2"><label class="form-label">Miktar</label><input type="number" step="any" name="miktar" class="form-control" required></div>
+        <div class="col mb-2"><label class="form-label">Miktar</label><input type="number" step="any" min="0" name="miktar" class="form-control" required></div>
         <div class="col mb-2"><label class="form-label">Tarih</label><input type="date" name="tarih" value="{{ bugun }}" class="form-control"></div>
       </div>
       <div class="mb-2"><label class="form-label">Açıklama</label><input name="aciklama" class="form-control"></div>

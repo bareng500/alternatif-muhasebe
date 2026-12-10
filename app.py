@@ -310,9 +310,20 @@ def stok_sil(stok_id):
 def stok_fis():
     """Sayım, fire ve manuel giriş/çıkış fişi."""
     if request.method == "POST":
-        stok_id = int(request.form["stok_id"])
-        tur = request.form["tur"]
-        mik = sayi(request.form.get("miktar"))
+        stok_id = request.form.get("stok_id", type=int)
+        tur = request.form.get("tur", "")
+        mik = sayi(request.form.get("miktar"), None)
+        hata = None
+        if not stok_id or not query("SELECT 1 FROM stok WHERE id = ?", (stok_id,), one=True):
+            hata = "Geçerli bir stok seçilmelidir."
+        elif tur not in ("GIRIS", "CIKIS", "FIRE", "SAYIM"):
+            hata = "Geçersiz fiş türü."
+        elif mik is None or mik < 0 or (tur != "SAYIM" and mik == 0):
+            # Negatif miktar, fire/çıkışı girişe çevirirdi; sayımda 0 geçerlidir (stok tükendi).
+            hata = "Miktar sayım için 0 veya daha büyük, diğer fişler için 0'dan büyük olmalıdır."
+        if hata:
+            flash(hata, "danger")
+            return redirect(url_for("stok_fis", stok_id=stok_id))
         tarih = request.form.get("tarih") or bugun()
         aciklama = request.form.get("aciklama", "")
         if tur == "SAYIM":
