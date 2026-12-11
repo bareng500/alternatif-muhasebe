@@ -414,6 +414,12 @@ def fatura_yeni():
                 if not sid or sayi(mik) <= 0:
                     continue
                 mik, fiyat, isk, kdv = sayi(mik), sayi(fiyat), sayi(isk), sayi(kdv)
+                if fiyat < 0:
+                    raise ValueError("Birim fiyat negatif olamaz.")
+                if not 0 <= isk <= 100:
+                    raise ValueError("İskonto oranı 0 ile 100 arasında olmalıdır.")
+                if kdv < 0:
+                    raise ValueError("KDV oranı negatif olamaz.")
                 brut = mik * fiyat
                 tutar = round(brut * (1 - isk / 100), 2)
                 kalemler.append({"stok_id": int(sid), "miktar": mik, "birim_fiyat": fiyat, "iskonto_orani": isk,

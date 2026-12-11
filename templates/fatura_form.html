@@ -47,8 +47,8 @@
       {% endfor %}
     </select></td>
     <td><input name="miktar" type="number" step="any" value="1" class="form-control form-control-sm" oninput="hesapla()"></td>
-    <td><input name="birim_fiyat" type="number" step="any" value="0" class="form-control form-control-sm" oninput="hesapla()"></td>
-    <td><input name="iskonto" type="number" step="any" value="0" class="form-control form-control-sm" oninput="hesapla()"></td>
+    <td><input name="birim_fiyat" type="number" step="any" min="0" value="0" class="form-control form-control-sm" oninput="hesapla()"></td>
+    <td><input name="iskonto" type="number" step="any" min="0" max="100" value="0" class="form-control form-control-sm" oninput="hesapla()"></td>
     <td><select name="kdv" class="form-select form-select-sm" onchange="hesapla()">
       <option>20</option><option>10</option><option>1</option><option>0</option></select></td>
     <td class="num tutar">0,00</td>
